@@ -10,6 +10,15 @@ import java.util.Enumeration;
  * The communicator handles the network traffic between all chat clients.
  * Messages are sent and received via the UDP protocol which may lead to
  * messages being lost.
+ * 
+ * MAC USERS: 
+ * https://blog.xnsio.com/2009/11/08/enabling-multicast-on-your-macos-unix/
+ * IF you HAVE PROBLEMS receiving UDP MULTICAST MESSAGES ON MACOS
+ * See the above link for instructions on how to enable multicast on MacOS
+ * TL;DR: Usaly You need to enable the MULTICAST IP we use (or change it to another one).
+ * put the following line in a terminal (change en0 to your network interface if needed):
+ * 
+ * sudo route -nv add -net 228.28.28.28 -interface en0
  *
  * @author Marre
  */
