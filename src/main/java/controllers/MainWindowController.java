@@ -1,8 +1,10 @@
 package controllers;
 
-import communication.UDPChatCommunicator;
-import communication.WebSocketCommunicator;
+import communication.*;
+
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 
 import javafx.application.Platform;
@@ -21,7 +23,7 @@ import javafx.scene.control.ToggleGroup;
  *
  * @author Marre
  */
-public class MainWindowController implements Initializable {
+public class MainWindowController implements Initializable, IIncomingSubscriber, IOutgoingPublisher {
 
     @FXML
     public TextArea txtAreaChat;
@@ -32,12 +34,13 @@ public class MainWindowController implements Initializable {
     @FXML
     public ToggleGroup gg;
 
-    // ------------- Deluppgift A test:
-    // Change what line is commented to change communicator:
+    private CommunicatorManager communicatorManager;
+    private final List<IOutgoingSubscriber> subscribers = new ArrayList<>();
 
-    //private WebSocketCommunicator _communicator = new WebSocketCommunicator(this);
-    private UDPChatCommunicator _communicator = new UDPChatCommunicator(this);
-    // -------------
+    public void setCommunicatorManager(CommunicatorManager communicatorManager) {
+        this.communicatorManager = communicatorManager;
+        this.addSubscriber(communicatorManager);
+    }
 
     /**
      * Initializes the controller class.
@@ -47,7 +50,6 @@ public class MainWindowController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        _communicator.startListen();
         addRadioButtonListener();
     }
 
@@ -82,8 +84,14 @@ public class MainWindowController implements Initializable {
     private void addRadioButtonListener() {
         gg.selectedToggleProperty().addListener((ObservableValue<? extends Toggle> ov, Toggle t, Toggle t1) -> {
             RadioButton chk = (RadioButton) t1.getToggleGroup().getSelectedToggle(); // Cast object to radio button
-            System.out.println("Selected Radio Button - " + chk.getText());
-            // TODO: probably want to make something with this..
+
+            // I am not a Java GUI wizard. I have no clue if this is the "proper way" to access the checkboxes
+            // however, I think it is sufficient as this assignment is about the patterns and not the GUI
+            switch(chk.getId()){
+                case "cbWebSocket" -> communicatorManager.switchCommunicator(new WebSocketCommunicator());
+                case "cbUDP" -> communicatorManager.switchCommunicator(new UDPChatCommunicator());
+            }
+
         });
     }
 
@@ -112,7 +120,7 @@ public class MainWindowController implements Initializable {
      */
     private void sendMessage(String name, String message) {
         try {
-            _communicator.sendChat(name, message);
+            notifySubscribers(name, message);
         } catch (Exception e) {
             this.error(e);
         }
@@ -131,4 +139,30 @@ public class MainWindowController implements Initializable {
         });
     }
 
+    @Override
+    public void update(String message) {
+        receiveMessage(message);
+    }
+
+    @Override
+    public void addSubscriber(IOutgoingSubscriber subscriber) {
+        subscribers.add(subscriber);
+    }
+
+    @Override
+    public void removeSubscriber(IOutgoingSubscriber subscriber) {
+        subscribers.remove(subscriber);
+    }
+
+    @Override
+    public void notifySubscribers(String sender, String message) throws Exception {
+        subscribers.forEach(subscriber -> {
+            try {
+                subscriber.update(sender,message);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+
+        });
+    }
 }

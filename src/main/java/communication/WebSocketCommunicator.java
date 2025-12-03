@@ -11,14 +11,16 @@ import java.net.URISyntaxException;
  * 
  * @author Marre
  */
-public class WebSocketCommunicator {
+public class WebSocketCommunicator extends Communicator {
+
+
     //the server might be sleeping if not used in a while, first call can take up to a minute to get through.
     private final String WEB_SOCKET_ADDRESS = "https://work-58y8.onrender.com/";
     private Socket IOSocket;
-    private MainWindowController _chat = null;
+    //private MainWindowController _chat = null;
 
-    public WebSocketCommunicator(MainWindowController chat) {
-        this._chat = chat;
+    public WebSocketCommunicator() {
+        //this._chat = chat;
     }
 
     /**
@@ -44,7 +46,7 @@ public class WebSocketCommunicator {
         try {
             this.listenForMessages();
         } catch (Exception e) {
-            _chat.error(e);
+            //_chat.error(e);
         }
     }
     
@@ -61,7 +63,8 @@ public class WebSocketCommunicator {
             IOSocket = IO.socket(WEB_SOCKET_ADDRESS);
 
             IOSocket.on("message", (final Object... args) -> {
-                _chat.receiveMessage(args[0].toString());
+                String message = args[0].toString();
+                notifySubscribers(message);
             });
             IOSocket.connect();
 

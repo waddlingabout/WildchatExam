@@ -22,7 +22,10 @@ import java.util.Enumeration;
  *
  * @author Marre
  */
-public class UDPChatCommunicator implements Runnable {
+public class UDPChatCommunicator extends Communicator implements Runnable {
+
+
+
 
     private final int DATAGRAM_LENGTH = 100;
     private final int PORT = 6789;
@@ -30,17 +33,17 @@ public class UDPChatCommunicator implements Runnable {
 
     private InetSocketAddress _group;
     private NetworkInterface _netIf;
-    private MainWindowController _chat = null;
+    //private MainWindowController _chat = null;
     private MulticastSocket _socket = null;
 
     /**
      * Create a chat communicator that communicates over UDP.
      *
-     * @param chat The UI that want to receive incoming messages.
+     *
      */
-    public UDPChatCommunicator(MainWindowController chat) {
+    public UDPChatCommunicator() {
         forceIp4();
-        _chat = chat;
+        //_chat = chat;
     }
 
     /*
@@ -114,7 +117,7 @@ public class UDPChatCommunicator implements Runnable {
                 }
             }
         } catch (SocketException | UnknownHostException e) {
-            _chat.error(e);
+            //_chat.error(e);
         } finally {
             return answer;
         }
@@ -142,7 +145,7 @@ public class UDPChatCommunicator implements Runnable {
             String message = new String(datagram.getData());
             message = message.substring(0, datagram.getLength());
 
-            _chat.receiveMessage(message); // <<<<<<------------ send the message to the UI
+            notifySubscribers(message); // <<<<<<------------ send the message to the UI
 
             datagram.setLength(b.length);
         }
@@ -158,7 +161,9 @@ public class UDPChatCommunicator implements Runnable {
         try {
             this.listenForMessages();
         } catch (Exception e) {
-            _chat.error(e);
+            //_chat.error(e);
         }
     }
+
+
 }
