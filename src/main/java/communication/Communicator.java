@@ -2,11 +2,15 @@ package communication;
 
 
 import controllers.IOutgoingSubscriber;
+import logging.LoggerClient;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Communicator implements IIncomingPublisher, IOutgoingSubscriber {
+
+    LoggerClient log =  LoggerClient.getInstance();
+
     // Assignment A:
     // Pattern: Strategy Pattern
     // I have hid the two different communicators behind a common Communicator abstract class which exposes
@@ -27,9 +31,20 @@ public abstract class Communicator implements IIncomingPublisher, IOutgoingSubsc
     public void sendChat(String sender, String message) throws Exception {
 
     }
-    public void update(String sender, String message) throws Exception {
 
+    public void error(Exception e) {
+        log.log(e);
+    }
+    public void update(String sender, String message) {
+
+        try {
             this.sendChat(sender, message);
+            log.log(sender+ ": " + message);
+        } catch (Exception e)
+        {
+            log.log(e);
+            throw new RuntimeException(e);
+        }
 
     }
     // Observer pattern functions

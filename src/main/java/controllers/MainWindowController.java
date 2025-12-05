@@ -17,13 +17,14 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
+import logging.IErrorSubscriber;
 
 /**
  * FXML Controller class
  *
  * @author Marre
  */
-public class MainWindowController implements Initializable, IIncomingSubscriber, IOutgoingPublisher {
+public class MainWindowController implements Initializable, IIncomingSubscriber, IOutgoingPublisher, IErrorSubscriber {
 
     @FXML
     public TextArea txtAreaChat;
@@ -38,8 +39,19 @@ public class MainWindowController implements Initializable, IIncomingSubscriber,
     private final List<IOutgoingSubscriber> subscribers = new ArrayList<>();
 
     public void setCommunicatorManager(CommunicatorManager communicatorManager) {
+
         this.communicatorManager = communicatorManager;
-        this.addSubscriber(communicatorManager);
+        // I think this should be in the Communication manager. But then the communication manager has to know
+        // way too much about the GUI, when in reality it should only know whom to send incoming messages to.
+        // So in order to push a dependency out of the manager I put this here. I honestly don't know if spaggeti manager
+        // or spaggeti controller is better.
+        // This is probably wrong due to the fact the publisher is saying who should listen to it here,
+        // but at the same time, if we want to change manager, how can we make sure the new one registers for listening
+        // to outgoing and the old one removes itself? Also, the communication manager's constructor would be massive.
+
+
+
+        this.communicatorManager.switchCommunicator(new UDPChatCommunicator());
     }
 
     /**
@@ -74,8 +86,9 @@ public class MainWindowController implements Initializable, IIncomingSubscriber,
      * @param e
      */
     public void error(Exception e) {
-        showAlert("An error has occured and the application will close: \n" + e.getMessage(), "Error Error!");
-        System.exit(1);
+
+        communicatorManager.error(e);
+
     }
 
     /**
@@ -140,6 +153,11 @@ public class MainWindowController implements Initializable, IIncomingSubscriber,
     }
 
     @Override
+    public void onError(Exception e) {
+        showAlert("An error has occured and the application will close: \n" + e.getMessage(), "Error Error!");
+        System.exit(1);
+    }
+    @Override
     public void update(String message) {
         receiveMessage(message);
     }
@@ -155,12 +173,12 @@ public class MainWindowController implements Initializable, IIncomingSubscriber,
     }
 
     @Override
-    public void notifySubscribers(String sender, String message) throws Exception {
+    public void notifySubscribers(String sender, String message) {
         subscribers.forEach(subscriber -> {
             try {
                 subscriber.update(sender,message);
             } catch (Exception e) {
-                throw new RuntimeException(e);
+                this.error(e);
             }
 
         });

@@ -11,6 +11,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
+import logging.Logger;
 import logging.LoggerClient;
 import logging.decorators.LogDecoratorConfig;
 
@@ -42,22 +43,19 @@ public class ChatMain extends Application {
         // Gives you the possibility to reach the active controller class to do setup if you want.
         MainWindowController activeViewController = rootView.getController();
 
-        ArrayList<String> decorators = new ArrayList<>();
-        decorators.add("ConsoleLogger");
-        //decorators.add("FileLogger");
-        LoggerClient.init(decorators);
+        // Create your logger!
+        LoggerClient.setInstance("ConsoleLogger");
 
-        activeViewController.addSubscriber(LoggerClient.getInstance());
+        // Create your manager!
+        CommunicatorManager manager = new CommunicatorManager(activeViewController, activeViewController);
 
-        CommunicatorManager manager = new CommunicatorManager(activeViewController);
-
+        // Give the UI the manager! If I knew more about FXML and controllers I would make a custom factory that injects
+        // managers into them when everything is inflated, but I don't and this course is not about Java GUI so I'm
+        // skipping that and present to you this function instead.
         activeViewController.setCommunicatorManager(manager);
-        manager.switchCommunicator(new UDPChatCommunicator());
 
 
         stage.show();
-
-
 
     }
 

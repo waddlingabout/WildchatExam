@@ -17,11 +17,8 @@ public class WebSocketCommunicator extends Communicator {
     //the server might be sleeping if not used in a while, first call can take up to a minute to get through.
     private final String WEB_SOCKET_ADDRESS = "https://work-58y8.onrender.com/";
     private Socket IOSocket;
-    //private MainWindowController _chat = null;
 
-    public WebSocketCommunicator() {
-        //this._chat = chat;
-    }
+    public WebSocketCommunicator() { }
 
     /**
      * Send the chat message to all clients.
@@ -46,7 +43,7 @@ public class WebSocketCommunicator extends Communicator {
         try {
             this.listenForMessages();
         } catch (Exception e) {
-            //_chat.error(e);
+            this.error(e);
         }
     }
     

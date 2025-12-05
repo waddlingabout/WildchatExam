@@ -117,7 +117,7 @@ public class UDPChatCommunicator extends Communicator implements Runnable {
                 }
             }
         } catch (SocketException | UnknownHostException e) {
-            //_chat.error(e);
+            this.error(e);
         } finally {
             return answer;
         }
@@ -161,7 +161,7 @@ public class UDPChatCommunicator extends Communicator implements Runnable {
         try {
             this.listenForMessages();
         } catch (Exception e) {
-            //_chat.error(e);
+            this.error(e);
         }
     }
 

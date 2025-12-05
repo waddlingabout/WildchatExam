@@ -5,5 +5,5 @@ public interface IOutgoingPublisher {
 
     void removeSubscriber(IOutgoingSubscriber subscriber);
 
-    void notifySubscribers(String sender, String message) throws Exception;
+    void notifySubscribers(String sender, String message);
 }

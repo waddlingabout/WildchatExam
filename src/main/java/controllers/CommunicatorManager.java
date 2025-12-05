@@ -3,30 +3,42 @@ package controllers;
 
 import communication.Communicator;
 import communication.IIncomingSubscriber;
+import logging.ILogger;
 import logging.LoggerClient;
 
-public class CommunicatorManager implements IOutgoingSubscriber {
+import java.util.Arrays;
+import java.util.List;
 
-    // Assignment B: Observer pattern.
-    // The controller and the communicators now speak to eachother via observer patterns going both directions
+
+// Assignment B
+// The Communicators and the controller talk to each other via the observer pattern
+// all of the work is wired up here.
+public class CommunicatorManager {
+
 
     private Communicator communicator;
-    private final LoggerClient log = LoggerClient.getInstance();
-    private final IIncomingSubscriber controller;
+    private LoggerClient log = LoggerClient.getInstance();
+    private List<IIncomingSubscriber> incomingSubscribers;
+    private IOutgoingPublisher outgoingPublisher;
 
-
-    public CommunicatorManager(IIncomingSubscriber controller) {
-        this.controller = controller;
+    // If you don't want logging and only the messaging
+    public CommunicatorManager(IOutgoingPublisher publisher,IIncomingSubscriber... subscribers) {
+        outgoingPublisher = publisher;
+        incomingSubscribers = Arrays.asList(subscribers);
     }
 
+    // switching the active communicator
     public void switchCommunicator(Communicator newCommunicator) {
         //System.out.println("Switched communicator: " + newCommunicator.getClass().getName());
 
         try {
             if (communicator != null) {
 
-                communicator.removeSubscriber(controller);
-                communicator.removeSubscriber(log);
+                for(IIncomingSubscriber subscriber : incomingSubscribers) {
+                    communicator.removeSubscriber(subscriber);
+
+                }
+                outgoingPublisher.removeSubscriber(communicator);
                 communicator.stopListen();
             }
         } catch (Exception e) {
@@ -35,17 +47,21 @@ public class CommunicatorManager implements IOutgoingSubscriber {
 
         communicator = newCommunicator;
 
-        communicator.addSubscriber(controller);
-        communicator.addSubscriber(log);
+        for(IIncomingSubscriber subscriber : incomingSubscribers) {
+            communicator.addSubscriber(subscriber);
+        }
+        outgoingPublisher.addSubscriber(communicator);
         communicator.startListen();
     }
 
-    public void error(String message) {
-        log.log(message);
+    public void error(Exception e) {
+        log.log(e);
     }
 
-    @Override
-    public void update(String sender, String message) throws Exception {
-        communicator.update(sender, message);
-    }
+//    @Override
+//    public void update(String sender, String message) {
+//        log.log(message);
+//
+//        communicator.update(sender, message);
+//    }
 }
