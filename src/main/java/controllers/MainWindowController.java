@@ -41,16 +41,7 @@ public class MainWindowController implements Initializable, IIncomingSubscriber,
     public void setCommunicatorManager(CommunicatorManager communicatorManager) {
 
         this.communicatorManager = communicatorManager;
-        // I think this should be in the Communication manager. But then the communication manager has to know
-        // way too much about the GUI, when in reality it should only know whom to send incoming messages to.
-        // So in order to push a dependency out of the manager I put this here. I honestly don't know if spaggeti manager
-        // or spaggeti controller is better.
-        // This is probably wrong due to the fact the publisher is saying who should listen to it here,
-        // but at the same time, if we want to change manager, how can we make sure the new one registers for listening
-        // to outgoing and the old one removes itself? Also, the communication manager's constructor would be massive.
-
-
-
+        // Set it to UDPChat
         this.communicatorManager.switchCommunicator(new UDPChatCommunicator());
     }
 

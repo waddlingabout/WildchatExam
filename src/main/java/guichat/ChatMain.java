@@ -44,7 +44,7 @@ public class ChatMain extends Application {
         MainWindowController activeViewController = rootView.getController();
 
         // Create your logger!
-        LoggerClient.setInstance("ConsoleLogger");
+        LoggerClient.setInstance("ConsoleLogger", "FileLogger");
 
         // Create your manager!
         CommunicatorManager manager = new CommunicatorManager(activeViewController, activeViewController);

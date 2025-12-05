@@ -29,7 +29,6 @@ public class CommunicatorManager {
 
     // switching the active communicator
     public void switchCommunicator(Communicator newCommunicator) {
-        //System.out.println("Switched communicator: " + newCommunicator.getClass().getName());
 
         try {
             if (communicator != null) {
@@ -42,7 +41,7 @@ public class CommunicatorManager {
                 communicator.stopListen();
             }
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            error(e);
         }
 
         communicator = newCommunicator;
