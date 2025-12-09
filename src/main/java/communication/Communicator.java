@@ -9,7 +9,7 @@ import java.util.List;
 
 public abstract class Communicator implements IIncomingPublisher, IOutgoingSubscriber {
 
-    LoggerClient log =  LoggerClient.getInstance();
+    final LoggerClient log =  LoggerClient.getInstance();
 
     // Assignment A:
     // Pattern: Strategy Pattern

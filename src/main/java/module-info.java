@@ -5,9 +5,7 @@ module guichat {
     requires socket.io.client;
     requires engine.io.client;
     requires org.controlsfx.controls;
-    requires java.sql;
     requires org.reflections;
-    requires org.slf4j;
 
     opens guichat;
     opens controllers;

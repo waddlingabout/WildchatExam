@@ -3,7 +3,7 @@ package logging.decorators;
 import logging.ILogger;
 
 public class LoggerDecorator implements ILogger {
-    protected ILogger source;
+    protected final ILogger source;
 
     public LoggerDecorator(ILogger source) {
         this.source = source;

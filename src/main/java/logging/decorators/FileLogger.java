@@ -1,16 +1,13 @@
 package logging.decorators;
 
 import logging.ILogger;
-import org.controlsfx.control.decoration.Decorator;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.Random;
 
 // This is basically copied from the SaveMessageToFile thing from the decorator assignment, just to show that you can have two loggers

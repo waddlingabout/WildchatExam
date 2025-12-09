@@ -3,7 +3,6 @@ package controllers;
 
 import communication.Communicator;
 import communication.IIncomingSubscriber;
-import logging.ILogger;
 import logging.LoggerClient;
 
 import java.util.Arrays;
@@ -13,13 +12,13 @@ import java.util.List;
 // Assignment B
 // The Communicators and the controller talk to each other via the observer pattern
 // all of the work is wired up here.
-public class CommunicatorManager {
+public class CommunicatorManager implements ICommunicatorManager {
 
 
     private Communicator communicator;
-    private LoggerClient log = LoggerClient.getInstance();
-    private List<IIncomingSubscriber> incomingSubscribers;
-    private IOutgoingPublisher outgoingPublisher;
+    private final LoggerClient log = LoggerClient.getInstance();
+    private final List<IIncomingSubscriber> incomingSubscribers;
+    private final IOutgoingPublisher outgoingPublisher;
 
     // If you don't want logging and only the messaging
     public CommunicatorManager(IOutgoingPublisher publisher,IIncomingSubscriber... subscribers) {
@@ -57,10 +56,4 @@ public class CommunicatorManager {
         log.log(e);
     }
 
-//    @Override
-//    public void update(String sender, String message) {
-//        log.log(message);
-//
-//        communicator.update(sender, message);
-//    }
 }

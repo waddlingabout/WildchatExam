@@ -35,10 +35,10 @@ public class MainWindowController implements Initializable, IIncomingSubscriber,
     @FXML
     public ToggleGroup gg;
 
-    private CommunicatorManager communicatorManager;
+    private ICommunicatorManager communicatorManager;
     private final List<IOutgoingSubscriber> subscribers = new ArrayList<>();
 
-    public void setCommunicatorManager(CommunicatorManager communicatorManager) {
+    public void setCommunicatorManager(ICommunicatorManager communicatorManager) {
 
         this.communicatorManager = communicatorManager;
         // Set it to UDPChat
